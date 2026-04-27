@@ -1,0 +1,74 @@
+﻿@page "/"
+@using BlazorApp1.Model
+@using LineDC.Liff.Data
+@using System.Diagnostics
+@using MudBlazor
+@inject IJSRuntime JS
+
+<PageTitle>Home</PageTitle>
+<h1>Hello, world!</h1>
+@if (!string.IsNullOrWhiteSpace(liffprofile?.PictureUrl))
+{
+    <MudImage Src="@liffprofile!.PictureUrl" Alt="ser profile picture" Elevation="25" Class="rounded-lg" Width="48" Height="48" ObjectFit="ObjectFit.Cover" Style="border-radius:50%;"/>
+
+@*     <img src="@liffprofile!.PictureUrl"
+         alt="User profile picture"
+         style="width:48px;height:48px;border-radius:50%;object-fit:cover;" /> *@
+         <div>@liffprofile.DisplayName</div>
+}
+else
+{
+    <div>No picture</div>
+}
+
+
+@code {
+    [Parameter] public string LiffId { get; set; } = "2009851603-rMbLnrIZ";// "2009851600-wx5NwZei";//"1653926279-Q4lOAB98";
+
+    protected Profile Profile { get; set; }
+    protected LiffContext Context { get; set; }
+    protected string TokenId { get; set; }
+    protected string OS { get; set; }
+    protected string Language { get; set; }
+    protected string Version { get; set; }
+    protected string IDToken { get; set; }
+    protected string LineVersion { get; set; }
+    protected Friendship Friendship { get; set; }
+
+    // http://localhost:7276
+
+    Profile Profiles { get; set; } = new Profile();
+    LiffProfile liffprofile { get; set; } = new LiffProfile();
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+
+            try
+            {
+                liffprofile = await JS.InvokeAsync<LiffProfile>("liffApi.ensureLiffLogin", LiffId);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+            await InvokeAsync(() =>
+            {
+                StateHasChanged();
+            });
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <returns></returns>
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+    }
+}
